@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Job Authenticity Checker </title>
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #4285f4;
+            --primary-hover: #3367d6;
+            --secondary-color: #34a853;
+            --secondary-hover: #2d9548;
+            --accent-color: #fbbc05;
+            --danger-color: #ea4335;
+            --light-color: #f8f9fa;
+            --dark-color: #202124;
+            --gray-color: #5f6368;
+            --border-color: #dadce0;
+            --box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --transition-speed: 0.3s;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all var(--transition-speed) ease;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        /* Navigation Bar */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 8px;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 20px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: 500;
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 80%;
+            left: 10%;
+        }
+        
+        /* Main Content Sections */
+        .section {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Home Section */
+        .home-section {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+        
+        .home-hero {
+            background: linear-gradient(135deg, rgba(66, 133, 244, 0.8), rgba(52, 168, 83, 0.8));
+            color: white;
+            padding: 3rem;
+            border-radius: 10px;
+            margin-bottom: 3rem;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .home-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .home-hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background-color: white;
+            color: var(--primary-color);
+            padding: 12px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .feature-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            width: 300px;
+            box-shadow: var(--box-shadow);
+            text-align: left;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .feature-icon {
+            background-color: var(--light-color);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .feature-card h3 {
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+        }
+        
+        /* Awareness Section */
+        .awareness-section {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--box-shadow);
+            padding: 2rem;
+        }
+        
+        .awareness-section h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .warning-signs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .warning-sign {
+            flex: 1 1 300px;
+            background-color: #fff8e1;
+            border-left: 4px solid var(--accent-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .warning-sign h3 {
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .warning-sign h3 i {
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+        
+        .tips-list {
+            margin-top: 2.5rem;
+        }
+        
+        .tips-list h3 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .tips-list ol {
+            padding-left: 1.5rem;
+        }
+        
+        .tips-list li {
+            margin-bottom: 1rem;
+            position: relative;
+            padding-left: 0.5rem;
+        }
+        
+        .report-box {
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .report-box h3 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        /* Prediction Form Section */
+        .container { 
+            max-width: 900px; 
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            border-left: 4px solid var(--primary-color);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .form-section:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .form-section h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-section h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            margin-right: 10px;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+        }
+        
+        h1 { 
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            position: relative;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 3px;
+            background-color: var(--secondary-color);
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .form-group { 
+            margin-bottom: 15px; 
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+        
+        .form-col {
+            flex: 1;
+            padding: 0 10px;
+            min-width: 200px;
+        }
+        
+        label { 
+            display: block; 
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--dark-color);
+            transition: color 0.3s;
+        }
+        
+        .form-group:focus-within label {
+            color: var(--primary-color);
+        }
+        
+        .required::after {
+            content: "*";
+            color: var(--danger-color);
+            margin-left: 3px;
+        }
+        
+        input, textarea, select { 
+            width: 100%; 
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        button { 
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); 
+            color: white; 
+            border: none; 
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 500;
+            display: block;
+            margin: 30px auto 0;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.6s;
+        }
+        
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        .helper-text {
+            font-size: 12px;
+            color: var(--gray-color);
+            margin-top: 5px;
+            transition: color 0.3s;
+        }
+        
+        .form-group:focus-within .helper-text {
+            color: var(--primary-color);
+        }
+        
+        .mandatory-note {
+            text-align: right;
+            color: var(--danger-color);
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .footer-content p {
+            margin: 1rem 0;
+        }
+        
+        /* Animation Keyframes */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar-container {
+                flex-direction: column;
+                padding: 1rem 0;
+            }
+            
+            .logo {
+                margin-bottom: 1rem;
+            }
+            
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .nav-links li {
+                margin: 0 10px;
+            }
+            
+            .section {
+                padding: 1.5rem;
+            }
+            
+            .form-col {
+                flex: 100%;
+            }
+            
+            .features {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .feature-card {
+                width: 100%;
+                max-width: 350px;
+            }
+        }
+
+        /* Loading animation for button */
+        .loading-animation {
+            display: inline-block;
+            position: relative;
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+        }
+        
+        .loading-animation:after {
+            content: " ";
+            display: block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            border-color: #fff transparent #fff transparent;
+            animation: loading-animation 1.2s linear infinite;
+        }
+        
+        @keyframes loading-animation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="#" class="logo" onclick="showSection('home')">
+                <span>Job Authenticity Checker</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showSection('home')" class="active">Home</a></li>
+                <li><a href="#" onclick="showSection('awareness')">Awareness</a></li>
+                <li><a href="#" onclick="showSection('prediction')">Prediction</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <!-- Home Section -->
+    <section id="home" class="section home-section active">
+        <div class="home-hero">
+            <h1>Fake Job Prediction Using Machine Learning</h1>
+            <p>Protect yourself from fraudulent job offers with our advanced machine learning-powered authentication tool. Our system analyzes job postings to identify potential scams and helps you make informed decisions about your career opportunities.</p>
+            <a href="#" class="cta-button" onclick="showSection('prediction')">Try It Now</a>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Advanced Analysis</h3>
+                <p>Our CatBoost machine learning model analyzes dozens of features to determine if a job posting shows signs of being fraudulent.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Results</h3>
+                <p>Get immediate feedback on job listings, helping you quickly identify which opportunities are worth pursuing.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Scam Protection</h3>
+                <p>Avoid identity theft, financial scams, and wasted time by screening job postings before applying.</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 3rem; text-align: left;">
+            <h2>How It Solves Real-World Problems</h2>
+            <p style="margin: 1.5rem 0;">In today's competitive job market, scammers frequently post fake job listings to collect personal information, charge fees for non-existent positions, or perpetrate other forms of fraud. Our tool addresses these problems by:</p>
+            
+            <ul style="list-style-position: inside; margin-bottom: 2rem;">
+                <li>Identifying suspicious job postings that lack verifiable company information</li>
+                <li>Flagging listings with unrealistic salary offers or vague job descriptions</li>
+                <li>Detecting patterns common in fraudulent postings through machine learning</li>
+                <li>Helping job seekers focus their efforts on legitimate opportunities</li>
+                <li>Reducing the financial and emotional impact of job scams</li>
+            </ul>
+            
+            <p>By using this tool before submitting your personal information to job postings, you can significantly reduce your risk of falling victim to employment scams.</p>
+        </div>
+    </section>
+    
+    <!-- Awareness Section -->
+    <section id="awareness" class="section awareness-section">
+        <h2>How to Identify and Avoid Fake Job Offers</h2>
+        
+        <div class="warning-signs">
+            <div class="warning-sign">
+                <h3>🚩 Too Good To Be True</h3>
+                <p>Jobs offering extremely high salaries for minimal qualifications, promising quick wealth, or guaranteeing job placement are major red flags.</p>
+            </div>
+            
+            <div class="warning-sign">
+                <h3>🚩 Unprofessional Communication</h3>
+                <p>Poor grammar, spelling errors, generic greetings ("Dear Applicant"), and unprofessional email domains can indicate a fraudulent posting.</p>
+            </div>
+            
+            <div class="warning-sign">
+                <h3>🚩 Vague Job Descriptions</h3>
+                <p>Lack of specific responsibilities, required skills, or company information suggests the job may not be legitimate.</p>
+            </div>
+            
+            <div class="warning-sign">
+                <h3>🚩 Unusual Application Process</h3>
+                <p>Requesting payment for training, background checks, or equipment, or asking for sensitive personal information early in the process.</p>
+            </div>
+            
+            <div class="warning-sign">
+                <h3>🚩 Non-Standard Interview Process</h3>
+                <p>Job offers without interviews or interviews conducted only via text messaging platforms like WhatsApp or Telegram.</p>
+            </div>
+            
+            <div class="warning-sign">
+                <h3>🚩 Unverifiable Company</h3>
+                <p>No physical address, limited web presence, or recently created websites without substantial content or contact information.</p>
+            </div>
+        </div>
+        
+        <div class="tips-list">
+            <h3>Steps to Protect Yourself</h3>
+            <ol>
+                <li><strong>Research the company thoroughly</strong> - Check the company website, social media profiles, and online reviews. Verify their physical address and phone number.</li>
+                <li><strong>Use trusted job boards</strong> - Stick to established job platforms and company career pages rather than responding to unsolicited emails or messages.</li>
+                <li><strong>Never pay money upfront</strong> - Legitimate employers don't require payment for applications, training, or equipment.</li>
+                <li><strong>Protect your personal information</strong> - Don't provide your Social Security Number, bank details, or copies of identification documents until you've verified the employer's legitimacy.</li>
+                <li><strong>Trust your instincts</strong> - If something feels off about a job posting or the interview process, it's better to walk away.</li>
+                <li><strong>Verify contact information</strong> - Check that email addresses match the company domain and phone numbers are registered to the business.</li>
+                <li><strong>Be cautious with remote jobs</strong> - While many legitimate remote opportunities exist, scammers often use remote work to avoid face-to-face meetings.</li>
+                <li><strong>Check for consistency</strong> - Verify that information about the company and position is consistent across all platforms and communications.</li>
+            </ol>
+        </div>
+        
+        <div class="report-box">
+            <h3>Report Suspicious Job Postings</h3>
+            <p>If you encounter a fraudulent job posting, report it to:</p>
+            <ul>
+                <li>The Federal Trade Commission (FTC) at <a href="https://reportfraud.ftc.gov" target="_blank">reportfraud.ftc.gov</a></li>
+                <li>The job board or platform where you found the listing</li>
+                <li>Your state's attorney general's office</li>
+                <li>The Internet Crime Complaint Center (IC3) at <a href="https://www.ic3.gov" target="_blank">www.ic3.gov</a></li>
+            </ul>
+            <p style="margin-top: 10px;">By reporting fake job postings, you help protect other job seekers from falling victim to these scams.</p>
+        </div>
+    </section>
+    
+    <div id="prediction" class="container">
+        <h1>Job Authenticity Checker</h1>
+        <p class="mandatory-note">* Required fields</p>
+        
+        <form action="/predict" method="post">
+            <div class="form-section">
+                <h2>Basic Job Details</h2>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="job_title" class="required">Job Title:</label>
+                            <input type="text" id="job_title" name="job_title" required placeholder="e.g., Senior Software Engineer">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="employment_type">Employment Type:</label>
+                            <select id="employment_type" name="employment_type">
+                                <option value="">Select an option</option>
+                                <option value="Full Time">Full Time</option>
+                                <option value="Part Time">Part Time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Temporary">Temporary</option>
+                                <option value="Freelance">Freelance</option>
+                                <option value="Internship">Internship</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="job_description" class="required">Job Description:</label>
+                    <textarea id="job_description" name="job_description" rows="4" required placeholder="Detailed description of the job role, responsibilities, and expectations..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="requirements" class="required">Requirements:</label>
+                    <textarea id="requirements" name="requirements" rows="4" required placeholder="Skills, qualifications, and experience needed for this position..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="benefits">Benefits:</label>
+                    <textarea id="benefits" name="benefits" rows="3" placeholder="Health insurance, paid time off, flexible hours, etc..."></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="required_experience">Required Experience:</label>
+                            <select id="required_experience" name="required_experience">
+                                <option value="">Select an option</option>
+                                <option value="Entry Level">Entry Level</option>
+                                <option value="0-1 years">0-1 years</option>
+                                <option value="1-3 years">1-3 years</option>
+                                <option value="3-5 years">3-5 years</option>
+                                <option value="5-10 years">5-10 years</option>
+                                <option value="10+ years">10+ years</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="required_education">Required Education:</label>
+                            <select id="required_education" name="required_education">
+                                <option value="">Select an option</option>
+                                <option value="High School">High School</option>
+                                <option value="Associate Degree">Associate Degree</option>
+                                <option value="Bachelor's Degree">Bachelor's Degree</option>
+                                <option value="Master's Degree">Master's Degree</option>
+                                <option value="Doctorate">Doctorate</option>
+                                <option value="Any Graduate">Any Graduate</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="job_function">Job Function:</label>
+                            <input type="text" id="job_function" name="job_function" placeholder="e.g., Engineering, Marketing, Sales">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="industry">Industry:</label>
+                            <input type="text" id="industry" name="industry" placeholder="e.g., Technology, Healthcare, Finance">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Company Information</h2>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="company_name">Company Name:</label>
+                            <input type="text" id="company_name" name="company_name" placeholder="e.g., ZOHO Corporation">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="company_website">Company Website:</label>
+                            <input type="text" id="company_website" name="company_website" placeholder="e.g., https://www.example.com">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="company_profile">Company Profile:</label>
+                    <textarea id="company_profile" name="company_profile" rows="3" placeholder="Brief description of the company, its mission and values..."></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="company_size">Company Size:</label>
+                            <select id="company_size" name="company_size">
+                                <option value="">Select an option</option>
+                                <option value="1-10 employees">1-10 employees</option>
+                                <option value="11-50 employees">11-50 employees</option>
+                                <option value="51-200 employees">51-200 employees</option>
+                                <option value="201-500 employees">201-500 employees</option>
+                                <option value="501-1000 employees">501-1000 employees</option>
+                                <option value="1001+ employees">1001+ employees</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="company_type">Company Type:</label>
+                            <input type="text" id="company_type" name="company_type" placeholder="e.g., Public, Private, Startup, Non-profit">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="company_founded_year">Founded Year:</label>
+                            <input type="text" id="company_founded_year" name="company_founded_year" placeholder="e.g., 2010">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="company_social_media_links">Company Social Media Links:</label>
+                    <input type="text" id="company_social_media_links" name="company_social_media_links" placeholder="e.g., LinkedIn: company/example, Twitter: @example">
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Job Details</h2>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="job_id_or_ref_code">Job ID/Reference Code:</label>
+                            <input type="text" id="job_id_or_ref_code" name="job_id_or_ref_code" placeholder="e.g., JOB123456">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="posting_date">Posting Date:</label>
+                            <input type="date" id="posting_date" name="posting_date">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="expiration_date">Expiration Date:</label>
+                            <input type="date" id="expiration_date" name="expiration_date">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="job_location">Job Location:</label>
+                            <input type="text" id="job_location" name="job_location" placeholder="e.g., Chennai,Mumbai">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="interview_location">Interview Location:</label>
+                            <input type="text" id="interview_location" name="interview_location" placeholder="e.g., Company HQ, Virtual">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="remote_status">Remote Status:</label>
+                            <select id="remote_status" name="remote_status">
+                                <option value="">Select an option</option>
+                                <option value="Remote">Remote</option>
+                                <option value="Hybrid">Hybrid</option>
+                                <option value="On-site">On-site</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="relocation_assistance">Relocation Assistance:</label>
+                            <select id="relocation_assistance" name="relocation_assistance">
+                                <option value="">Select an option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="number_of_positions">Number of Positions:</label>
+                            <input type="number" id="number_of_positions" name="number_of_positions" placeholder="e.g., 1, 5, 10">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="salary_info_raw">Salary Information:</label>
+                            <input type="text" id="salary_info_raw" name="salary_info_raw" placeholder="e.g., ₹5,00,000 - ₹7,00,000 per annum">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="stock_options">Stock Options:</label>
+                            <select id="stock_options" name="stock_options">
+                                <option value="">Select an option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="relocation_package">Relocation Package:</label>
+                            <select id="relocation_package" name="relocation_package">
+                                <option value="">Select an option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Application Details</h2>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="application_link_or_email">Application Link/Email:</label>
+                            <input type="text" id="application_link_or_email" name="application_link_or_email" placeholder="e.g., https://careers.example.com/apply or jobs@example.com">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="application_method_type">Application Method:</label>
+                            <input type="text" id="application_method_type" name="application_method_type" placeholder="e.g., Email, Website Form, LinkedIn, WhatsApp">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="response_time_claimed">Claimed Response Time:</label>
+                            <input type="text" id="response_time_claimed" name="response_time_claimed" placeholder="e.g., Within 2 weeks, Within 24 hours">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="application_deadline">Application Deadline:</label>
+                            <input type="date" id="application_deadline" name="application_deadline">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="recruiter_name_or_agency">Recruiter Name/Agency:</label>
+                            <input type="text" id="recruiter_name_or_agency" name="recruiter_name_or_agency" placeholder="e.g., John Smith, ABC Recruiting">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="recruiter_contact_info">Recruiter Contact Info:</label>
+                            <input type="text" id="recruiter_contact_info" name="recruiter_contact_info" placeholder="e.g., john@abcrecruiting.com, +1-234-567-8900">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="hiring_manager_name">Hiring Manager Name:</label>
+                    <input type="text" id="hiring_manager_name" name="hiring_manager_name" placeholder="e.g., Jane Doe">
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Additional Information</h2>
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="job_posting_source">Job Posting Source:</label>
+                            <input type="text" id="job_posting_source" name="job_posting_source" placeholder="e.g., LinkedIn, Indeed, Company Website">
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="logo_present">Logo Present:</label>
+                            <select id="logo_present" name="logo_present">
+                                <option value="">Select an option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="attachments">Attachments Present:</label>
+                            <select id="attachments" name="attachments">
+                                <option value="">Select an option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="posting_frequency">Posting Frequency:</label>
+                            <select id="posting_frequency" name="posting_frequency">
+                                <option value="">Select an option</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="posting_consistency">Posting Consistency:</label>
+                            <select id="posting_consistency" name="posting_consistency">
+                                <option value="">Select an option</option>
+                                <option value="Consistent">Consistent</option>
+                                <option value="Inconsistent">Inconsistent</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="external_reviews_available">External Reviews Available:</label>
+                            <select id="external_reviews_available" name="external_reviews_available">
+                                <option value="">Select an option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="profile_photos_included">Profile Photos Included:</label>
+                            <select id="profile_photos_included" name="profile_photos_included">
+                                <option value="">Select an option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" formtarget="_blank">Check Authenticity</button>
+        </form>
+        <div class="form-section">
+    <h2>Web Scraper</h2>
+    <div class="form-group">
+        <label for="linkedin_url">Paste the Job URL:</label>
+        <input type="text" id="linkedin_url" name="linkedin_url" placeholder="Paste LinkedIn job URL here">
+        <button type="button" id="scrape_button" style="margin-top: 10px;">Scrape Job Details</button>
+        <p class="helper-text"> </p>
+    </div>
+</div>
+    </div>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>© 2025 Job Authenticity Checker</p>
+            <p>Tool for job seekers to identify legitimate opportunities and avoid scams</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Function to show selected section
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('onclick').includes(sectionId)) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+        
+        // Form submission animation
+        document.querySelector('form').addEventListener('submit', function() {
+            const button = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            
+            // Create loading animation
+            const loadingAnimation = document.createElement('span');
+            loadingAnimation.className = 'loading-animation';
+            
+            // Add animation to button
+            button.prepend(loadingAnimation);
+            btnText.textContent = 'Analyzing...';
+            
+            // Button will reset on page refresh after form submission
+        });
+        
+        // Form field animation
+        const formGroups = document.querySelectorAll('.form-group');
+        formGroups.forEach(group => {
+            const input = group.querySelector('input, textarea, select');
+            if (input) {
+                input.addEventListener('focus', () => {
+                    group.style.transform = 'translateX(5px)';
+                    setTimeout(() => {
+                        group.style.transform = 'translateX(0)';
+                    }, 300);
+                });
+            }
+        });
+        
+        // Highlight form sections on hover
+        const formSections = document.querySelectorAll('.form-section');
+        formSections.forEach(section => {
+            section.addEventListener('mouseenter', () => {
+                section.style.borderLeftWidth = '8px';
+            });
+            
+            section.addEventListener('mouseleave', () => {
+                section.style.borderLeftWidth = '4px';
+            });
+        });
+        // LinkedIn scraping functionality
+document.getElementById('scrape_button').addEventListener('click', function() {
+    const url = document.getElementById('linkedin_url').value;
+    if (!url) {
+        alert('Please enter a LinkedIn job URL');
+        return;
+    }
+
+    // Show loading state
+    const button = document.getElementById('scrape_button');
+    const originalText = button.textContent;
+    button.innerHTML = '<span class="loading-animation"></span> Scraping...';
+    button.disabled = true;
+
+    // Send request to backend
+    fetch('/scrape_linkedin', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `linkedin_url=${encodeURIComponent(url)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+
+        // Fill form fields with scraped data
+        for (const [key, value] of Object.entries(data)) {
+            const field = document.getElementById(key) || document.getElementsByName(key)[0];
+            if (field) {
+                if (field.type === 'checkbox' || field.type === 'radio') {
+                    field.checked = value;
+                } else if (field.type === 'select-one') {
+                    for (let i = 0; i < field.options.length; i++) {
+                        if (field.options[i].value === value) {
+                            field.selectedIndex = i;
+                            break;
+                        }
+                    }
+                } else {
+                    field.value = value || '';
+                }
+            }
+        }
+        
+        // Special handling for arrays (like company_social_media_links)
+        if (data.company_social_media_links && data.company_social_media_links.length > 0) {
+            const field = document.getElementById('company_social_media_links');
+            if (field) field.value = data.company_social_media_links.join(', ');
+        }
+        
+        alert('Job details scraped successfully!');
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to scrape job details');
+    })
+    .finally(() => {
+        // Reset button
+        button.textContent = originalText;
+        button.disabled = false;
+    });
+});
+    </script>
+</body>
+</html>

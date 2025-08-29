@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Job Authenticity Result</title>
+    <style>
+        :root {
+            --primary-color: #4285f4;
+            --primary-hover: #3367d6;
+            --success-color: #34a853;
+            --success-light: #e6f4ea;
+            --danger-color: #ea4335;
+            --danger-light: #fce8e6;
+            --warning-color: #fbbc05;
+            --warning-light: #fff8e1;
+            --light-color: #f8f9fa;
+            --dark-color: #202124;
+            --gray-color: #5f6368;
+            --border-color: #dadce0;
+            --box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --transition-speed: 0.3s;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all var(--transition-speed) ease;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container { 
+            max-width: 900px; 
+            margin: 40px auto;
+            background-color: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--box-shadow);
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        h1 { 
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            position: relative;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 3px;
+        }
+                
+        .gauge-container {
+            width: 200px;
+            height: 100px;
+            margin: 0 auto 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gauge {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .gauge-body {
+            width: 100%;
+            height: 100%;
+            background: #e9ecef;
+            border-radius: 100px 100px 0 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .gauge-fill {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                {% if prediction_text == "Real Job" %}#34a853, #2d9548{% else %}#fbbc05, #ea4335{% endif %});
+            transform-origin: center top;
+            transform: rotate(0deg);
+            transition: transform 1.5s ease-out;
+            animation: rotateGauge 1.5s ease-out forwards;
+            border-radius: 0 0 100px 100px;
+        }
+
+        .gauge-cover {
+            width: 70%;
+            height: 70%;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -35%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--dark-color);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+
+
+        /* Add this new animation */
+        @keyframes rotateGauge {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(var(--rotation)); }
+        }
+
+        /* Adjust for mobile */
+        @media (max-width: 768px) {
+            .gauge-container {
+                width: 160px;
+                height: 80px;
+            }
+            
+            .gauge-cover {
+                font-size: 20px;
+            }
+        }
+        
+        .result-box {
+            text-align: center;
+            padding: 40px 30px;
+            margin-bottom: 40px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .result-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+        }
+        
+        .real-job {
+            background-color: var(--success-light);
+            border: 1px solid var(--success-color);
+        }
+        
+        .real-job::before {
+            background: linear-gradient(90deg, var(--success-color), #2d9548);
+        }
+        
+        .fake-job {
+            background-color: var(--danger-light);
+            border: 1px solid var(--danger-color);
+        }
+        
+        .fake-job::before {
+            background: linear-gradient(90deg, var(--danger-color), #c82333);
+        }
+        
+        .result-text {
+            font-size: 42px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .real-job .result-text {
+            color: var(--success-color);
+            text-shadow: 0 2px 4px rgba(52, 168, 83, 0.2);
+        }
+        
+        .fake-job .result-text {
+            color: var(--danger-color);
+            text-shadow: 0 2px 4px rgba(234, 67, 53, 0.2);
+        }
+        
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .score-container {
+            width: 80%;
+            margin: 0 auto 20px;
+            text-align: center;
+        }
+        
+        .score-value {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--gray-color);
+        }
+        
+        .score-bar-container {
+            height: 36px;
+            background-color: #e9ecef;
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .score-bar {
+            height: 100%;
+            transition: width 1.5s ease-in-out;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: fillBar 1.5s ease-out forwards;
+        }
+        
+        .confidence-bar {
+            background: linear-gradient(90deg, #34a853, #2d9548);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .risk-bar {
+            background: linear-gradient(90deg, #fbbc05, #ea4335);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .verification-steps {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 30px 0;
+            box-shadow: var(--box-shadow);
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .verification-steps h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .verification-steps h2::before {
+            content: '✓';
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        .steps-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .step-card {
+            background-color: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .step-card h3 {
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .step-card h3 i {
+            margin-right: 10px;
+            color: var(--warning-color);
+        }
+        
+        .suspicious-features {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 30px 0;
+            box-shadow: var(--box-shadow);
+            border-left: 5px solid var(--danger-color);
+        }
+        
+        .suspicious-features h2 {
+            color: var(--danger-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .suspicious-features h2::before {
+            content: '⚠';
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .feature-item {
+            background-color: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .feature-name {
+            font-weight: bold;
+            color: var(--danger-color);
+            margin-right: 5px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .feature-reason {
+            color: var(--gray-color);
+        }
+        
+        .back-button {
+            display: block;
+            width: 240px;
+            margin: 40px auto 0;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--success-color));
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .back-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.6s;
+        }
+        
+        .back-button:hover::before {
+            left: 100%;
+        }
+        
+        .job-summary {
+            margin-top: 40px;
+            padding: 30px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .job-summary h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .job-summary h2::before {
+            content: '📋';
+            margin-right: 12px;
+            font-size: 24px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .summary-item {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .summary-label {
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .summary-value {
+            color: var(--dark-color);
+            word-break: break-word;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fillBar {
+            from { width: 0%; }
+            to { width: var(--final-width); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 20px;
+            }
+            
+            .result-text {
+                font-size: 32px;
+            }
+            
+            .score-container {
+                width: 100%;
+            }
+            
+            .steps-list, .feature-list, .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Job Authenticity Analysis</h1>
+        
+        {% if prediction_text == "Real Job" %}
+            <div class="result-box real-job">
+                <div class="result-icon">✅</div>
+                <div class="result-text">{{ prediction_text }}</div>
+                <div class="score-container">
+                    <div class="score-value">Confidence Score</div>
+                    <div class="score-bar-container">
+                        <div class="score-bar confidence-bar" style="--final-width: {{ score }}%; width: 0%;">{{ score }}%</div>
+                    </div>
+                    <p>This job posting appears to be legitimate based on our analysis.</p>
+                </div>
+            </div>
+        {% else %}
+            <div class="result-box fake-job">
+                <div class="result-icon">⚠️</div>
+                <div class="result-text">{{ prediction_text }}</div>
+                <div class="score-container">
+                    <div class="score-value">Risk Score</div>
+                    <div class="score-bar-container">
+                        <div class="score-bar risk-bar" style="--final-width: {{ score }}%; width: 0%;">{{ score }}%</div>
+                    </div>
+                    <p>This job posting shows several signs of being potentially fraudulent.</p>
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="verification-steps">
+            <h2>Recommended Verification Steps</h2>
+            <div class="steps-list">
+                <div class="step-card">
+                    <h3><i>🔍</i> Company Research</h3>
+                    <p>Search for the company on LinkedIn, Glassdoor, and other professional networks. Verify their physical address and contact information.</p>
+                </div>
+                <div class="step-card">
+                    <h3><i>🏢</i> Office Visit</h3>
+                    <p>If possible, visit the company's office location to verify its existence. Be cautious if they only offer remote positions with no physical address.</p>
+                </div>
+                <div class="step-card">
+                    <h3><i>📞</i> Direct Contact</h3>
+                    <p>Call the company's official phone number (from their website, not the job posting) to verify the job opening and hiring manager.</p>
+                </div>
+                <div class="step-card">
+                    <h3><i>👔</i> Interview Process</h3>
+                    <p>Legitimate companies typically have structured interviews. Be wary of text-only interviews or offers without proper interviews.</p>
+                </div>
+                <div class="step-card">
+                    <h3><i>💰</i> Financial Requests</h3>
+                    <p>Never pay for job applications, training, or equipment. Legitimate employers won't ask for money upfront.</p>
+                </div>
+                <div class="step-card">
+                    <h3><i>📧</i> Email Verification</h3>
+                    <p>Check that email addresses match the company domain. Be cautious of Gmail, Yahoo, or other free email services.</p>
+                </div>
+            </div>
+        </div>
+        
+        {% if suspicious_features|length > 0 %}
+        <div class="suspicious-features">
+            <h2>Potential Red Flags Detected</h2>
+            <div class="feature-list">
+                {% for i in range(suspicious_features|length) %}
+                <div class="feature-item">
+                    <span class="feature-name">{{ suspicious_features[i] | capitalize }}</span>
+                    <span class="feature-reason">{{ reasons[i] }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="job-summary">
+            <h2>Job Posting Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span class="summary-label">Job Title:</span>
+                    <span class="summary-value">{{ form_data.get('job_title', 'Not provided') }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Company:</span>
+                    <span class="summary-value">{{ form_data.get('company_name', 'Not provided') }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Location:</span>
+                    <span class="summary-value">{{ form_data.get('job_location', 'Not provided') }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Employment Type:</span>
+                    <span class="summary-value">{{ form_data.get('employment_type', 'Not provided') }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Salary:</span>
+                    <span class="summary-value">{{ form_data.get('salary_info_raw', 'Not provided') }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Remote Status:</span>
+                    <span class="summary-value">{{ form_data.get('remote_status', 'Not provided') }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Company Size:</span>
+                    <span class="summary-value">{{ form_data.get('company_size', 'Not provided') }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Posted On:</span>
+                    <span class="summary-value">{{ form_data.get('posting_date', 'Not provided') }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <a href="/" class="back-button">Analyze Another Job Posting</a>
+    </div>
+    
+    <script>
+        // Animation for score bars
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate the score bars
+            const scoreBars = document.querySelectorAll('.score-bar');
+            scoreBars.forEach(bar => {
+                const finalWidth = bar.style.getPropertyValue('--final-width');
+                bar.style.width = finalWidth;
+            });
+            
+            // Add hover effects to cards
+            const cards = document.querySelectorAll('.step-card, .feature-item, .summary-item');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-5px)';
+                    card.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+                });
+                
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0)';
+                    card.style.boxShadow = 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
